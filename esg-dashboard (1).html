@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESG Suite — VertZéro × Base.vn</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f5f6f8;--white:#fff;--surface:#f0f1f4;--border:#e4e6ec;--border2:#d0d3dc;
+--text:#1a1d2e;--text2:#5a6072;--text3:#9ca3b4;
+--green:#0e9e6e;--green-bg:#edfaf4;
+--blue:#2472e8;--blue-bg:#eef4fd;
+--purple:#7c5ce6;--purple-bg:#f2effe;
+--amber:#d97706;--amber-bg:#fef3e2;
+--red:#dc3545;--red-bg:#feeaec;
+--r:10px;--rs:6px;
+--font:'Plus Jakarta Sans',sans-serif;--mono:'DM Mono',monospace;
+--shadow:0 1px 3px rgba(0,0,0,0.07);
+}
+html{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+body{min-height:100vh}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:var(--white);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+.logo-area{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--green),#07815a);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.logo-title{font-size:14px;font-weight:700;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.nav{padding:12px 10px;flex:1}
+.nav-section{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:0.07em;text-transform:uppercase;padding:0 8px;margin:14px 0 5px}
+.nav-section:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--rs);font-size:12.5px;color:var(--text2);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all 0.15s;font-family:var(--font);font-weight:500}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active.e{background:var(--green-bg);color:var(--green)}
+.nav-item.active.s{background:var(--blue-bg);color:var(--blue)}
+.nav-item.active.g{background:var(--purple-bg);color:var(--purple)}
+.nav-item.active.all{background:var(--amber-bg);color:var(--amber)}
+.nav-item.active.neutral{background:var(--surface);color:var(--text)}
+.nav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border)}
+.period-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.period-label{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:2px}
+.period-val{font-size:12px;font-weight:600;color:var(--text)}
+.period-select{background:none;border:none;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.main{padding:28px 32px;overflow-y:auto}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeUp 0.3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-title{font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:3px}
+.page-sub{font-size:12px;color:var(--text2)}
+.hd-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);font-size:12px;font-family:var(--font);cursor:pointer;border:1px solid var(--border2);background:var(--white);color:var(--text2);transition:all 0.15s;font-weight:500;box-shadow:var(--shadow)}
+.btn:hover{background:var(--bg);color:var(--text)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{opacity:0.9}
+.btn.blue-btn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.demo-banner{background:var(--amber-bg);border:1px solid rgba(217,119,6,0.25);border-radius:var(--rs);padding:8px 14px;font-size:11px;color:var(--amber);font-family:var(--mono);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.metric-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.metric-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.metric-card.total::before{background:var(--amber)}
+.metric-card.e::before{background:var(--green)}
+.metric-card.s::before{background:var(--blue)}
+.metric-card.g::before{background:var(--purple)}
+.mc-tag{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px}
+.mc-tag.total{color:var(--amber)}.mc-tag.e{color:var(--green)}.mc-tag.s{color:var(--blue)}.mc-tag.g{color:var(--purple)}
+.mc-num{font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:3px}
+.mc-num.total{color:var(--amber)}.mc-num.e{color:var(--green)}.mc-num.s{color:var(--blue)}.mc-num.g{color:var(--purple)}
+.mc-sub{font-size:11px;color:var(--text3);margin-bottom:4px}
+.mc-est{font-size:9px;color:var(--amber);font-family:var(--mono);margin-bottom:8px}
+.mc-bar{height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+.mc-fill{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%}
+.mc-fill.total{background:var(--amber)}.mc-fill.e{background:var(--green)}.mc-fill.s{background:var(--blue)}.mc-fill.g{background:var(--purple)}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:700;color:var(--text)}
+.card-sub{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.metric-list{display:flex;flex-direction:column}
+.metric-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.metric-row:last-child{border-bottom:none}
+.m-name{font-size:11.5px;color:var(--text2);margin-bottom:2px}
+.m-raw{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.m-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.m-val{font-size:13px;font-weight:600;font-family:var(--mono);color:var(--text)}
+.m-val.warn{color:var(--amber)}.m-val.alert{color:var(--red)}.m-val.ok{color:var(--green)}
+.badge{font-size:9.5px;font-family:var(--mono);padding:2px 7px;border-radius:4px;font-weight:500}
+.badge-vz{background:var(--green-bg);color:var(--green)}
+.badge-base{background:var(--blue-bg);color:var(--blue)}
+.badge-warn{background:var(--amber-bg);color:var(--amber)}
+.badge-alert{background:var(--red-bg);color:var(--red)}
+.badge-ok{background:var(--green-bg);color:var(--green)}
+.badge-gray{background:var(--surface);color:var(--text2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.g2l{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-bottom:20px}
+.mb14{margin-bottom:14px}.mb20{margin-bottom:20px}
+.scope-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.scope-row:last-child{margin-bottom:0}
+.scope-top{display:flex;justify-content:space-between;align-items:baseline}
+.scope-name{font-size:12px;color:var(--text2)}
+.scope-val{font-size:12px;font-family:var(--mono);font-weight:600;color:var(--text)}
+.scope-bar-wrap{height:7px;background:var(--surface);border-radius:99px;overflow:hidden;position:relative}
+.scope-fill{height:100%;border-radius:99px;transition:width 1.3s cubic-bezier(.4,0,.2,1);width:0%;position:relative;z-index:1}
+.scope-benchmark-line{position:absolute;top:0;height:100%;width:2px;background:var(--red);z-index:2;transition:left 1.3s cubic-bezier(.4,0,.2,1)}
+.scope-note{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.alert-list{display:flex;flex-direction:column}
+.alert-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none;padding-bottom:0}
+.alert-bar{width:4px;border-radius:99px;flex-shrink:0;margin-top:2px;min-height:36px}
+.alert-bar.red{background:var(--red)}.alert-bar.amber{background:var(--amber)}.alert-bar.green{background:var(--green)}
+.alert-txt{font-size:11.5px;color:var(--text);line-height:1.6}
+.alert-meta{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:3px}
+.audit-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.audit-row:last-child{border-bottom:none}
+.a-code{font-size:10px;font-family:var(--mono);color:var(--text3);width:54px;flex-shrink:0}
+.a-name{font-size:11.5px;color:var(--text2);flex:1;padding:0 8px}
+.a-bar-wrap{width:80px;height:5px;background:var(--surface);border-radius:99px;overflow:hidden;flex-shrink:0}
+.a-bar-fill{height:100%;border-radius:99px}
+.a-pct{font-size:11px;font-family:var(--mono);font-weight:600;color:var(--text);width:32px;text-align:right;padding-right:6px}
+.a-status{font-size:9px;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-weight:500;flex-shrink:0}
+.st-ok{background:var(--green-bg);color:var(--green)}
+.st-warn{background:var(--amber-bg);color:var(--amber)}
+.st-fail{background:var(--red-bg);color:var(--red)}
+.action-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.action-item:last-child{border-bottom:none}
+.action-num{width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--text2);font-size:10px;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-weight:600}
+.action-body{font-size:11.5px;color:var(--text2);line-height:1.6}
+.action-tag{font-size:10px;font-family:var(--mono);margin-top:3px}
+.tag-e{color:var(--green)}.tag-s{color:var(--blue)}.tag-g{color:var(--purple)}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{text-align:left;padding:9px 12px;background:var(--surface);color:var(--text2);font-size:10px;font-family:var(--mono);letter-spacing:0.05em;text-transform:uppercase;border-bottom:1px solid var(--border);font-weight:500}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg)}
+.mono-val{font-family:var(--mono);font-weight:600;color:var(--text)}
+.heatmap{display:grid;grid-template-columns:120px repeat(12,1fr);gap:2px;font-size:10px}
+.hm-label{padding:4px 4px 4px 0;color:var(--text2);display:flex;align-items:center;font-size:10.5px;white-space:nowrap}
+.hm-head{padding:4px 2px;color:var(--text3);font-family:var(--mono);text-align:center;font-size:10px}
+.hm-cell{padding:5px 2px;border-radius:3px;text-align:center;font-family:var(--mono);font-size:10px;cursor:default}
+.info-box{border-radius:var(--rs);padding:12px 14px;margin-bottom:14px;border:1px solid}
+.info-box.blue{background:var(--blue-bg);border-color:rgba(36,114,232,0.2)}
+.info-box.green{background:var(--green-bg);border-color:rgba(14,158,110,0.2)}
+.info-box.amber{background:var(--amber-bg);border-color:rgba(217,119,6,0.2)}
+.info-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.info-txt{font-size:11px;color:var(--text2);line-height:1.6}
+.formula-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:14px 16px;margin-bottom:10px}
+.formula-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+.formula-eq{font-family:var(--mono);font-size:11px;color:var(--blue);background:var(--blue-bg);padding:6px 10px;border-radius:4px;margin-bottom:6px}
+.formula-src{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);font-family:var(--mono)}
+.legend-sq{width:9px;height:9px;border-radius:2px}
+.tl-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tl-desc{font-size:11px;color:var(--text2);line-height:1.6}
+.tl-meta{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:3px}
+.check-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.check-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.check-icon.done{background:var(--green-bg);color:var(--green)}
+.check-icon.pending{background:var(--amber-bg);color:var(--amber)}
+.check-icon.missing{background:var(--red-bg);color:var(--red)}
+.check-name{font-size:12px;color:var(--text);flex:1}
+.check-meta{font-size:10px;font-family:var(--mono);color:var(--text3)}
+.config-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;align-items:center}
+.config-label{font-size:12px;color:var(--text2);font-weight:500}
+.config-input{padding:7px 10px;border:1px solid var(--border2);border-radius:var(--rs);font-size:12px;font-family:var(--mono);color:var(--text);background:var(--white);width:100%}
+.config-src{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.stat-box{background:var(--surface);border-radius:var(--rs);padding:14px 16px;text-align:center}
+.stat-box-val{font-size:24px;font-weight:700;font-family:var(--mono);margin-bottom:4px}
+.stat-box-lbl{font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.05em}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.section-label{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:10px;font-family:var(--mono);font-weight:500}
+.pill.e{background:var(--green-bg);color:var(--green)}
+.pill.s{background:var(--blue-bg);color:var(--blue)}
+.pill.g{background:var(--purple-bg);color:var(--purple)}
+.bm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.bm-row:last-child{border-bottom:none}
+.bm-label{font-size:12px;color:var(--text2);width:160px;flex-shrink:0}
+.bm-bars{flex:1;display:flex;flex-direction:column;gap:4px}
+.bm-bar-row{display:flex;align-items:center;gap:6px}
+.bm-bar-wrap{flex:1;height:6px;background:var(--surface);border-radius:99px;overflow:hidden}
+.bm-bar-fill{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%}
+.bm-val{font-size:10px;font-family:var(--mono);color:var(--text2);width:60px;text-align:right;flex-shrink:0}
+.bm-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-mark">
+      <div class="logo-icon">E</div>
+      <span class="logo-title">ESG Suite</span>
+    </div>
+    <div class="logo-sub">VertZéro × Base.vn</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Tổng quan</div>
+    <button class="nav-item active all" data-tab="dashboard" data-color="all" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--amber)"></span>Dashboard</button>
+    <div class="nav-section">Trụ cột ESG</div>
+    <button class="nav-item" data-tab="tab-e" data-color="e" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--green)"></span>E — Môi trường</button>
+    <button class="nav-item" data-tab="tab-s" data-color="s" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--blue)"></span>S — Xã hội</button>
+    <button class="nav-item" data-tab="tab-g" data-color="g" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--purple)"></span>G — Quản trị</button>
+    <div class="nav-section">Báo cáo & Công cụ</div>
+    <button class="nav-item" data-tab="tab-benchmark" data-color="neutral" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--border2)"></span>Trung bình ngành</button>
+    <button class="nav-item" data-tab="tab-export" data-color="neutral" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--border2)"></span>Xuất GRI</button>
+    <button class="nav-item" data-tab="tab-history" data-color="neutral" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--border2)"></span>Lịch sử audit</button>
+    <button class="nav-item" data-tab="tab-config" data-color="neutral" onclick="switchTab(this)"><span class="nav-dot" style="background:var(--border2)"></span>Cấu hình chỉ số</button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="period-box">
+      <div>
+        <div class="period-label">Kỳ báo cáo</div>
+        <div class="period-val" id="period-display">Q2 / 2025</div>
+      </div>
+      <select class="period-select" onchange="changePeriod(this.value)">
+        <option value="Q2 / 2025">Q2/25</option>
+        <option value="Q1 / 2025">Q1/25</option>
+        <option value="Cả năm 2024">2024</option>
+      </select>
+    </div>
+  </div>
+</aside>
+<main class="main">
+<!-- TAB 1: DASHBOARD -->
+<div class="tab-content active" id="dashboard">
+  <div class="page-hd">
+    <div><div class="page-title">ESG Governance Dashboard</div><div class="page-sub">Quản trị nội bộ · Dữ liệu thời gian thực · Không thay thế audit chính thức</div></div>
+    <div class="hd-actions">
+      <button class="btn" onclick="switchTab(document.querySelector('[data-tab=tab-config]'))">⚙ Cấu hình</button>
+      <button class="btn primary" onclick="switchTab(document.querySelector('[data-tab=tab-export]'))">↓ Xuất báo cáo GRI</button>
+    </div>
+  </div>
+  <div class="metric-strip">
+    <div class="metric-card total"><div class="mc-tag total">Sức khỏe ESG</div><div class="mc-num total" id="d-total">0</div><div class="mc-sub">/ 100 điểm · Tổng hợp E+S+G</div><div class="mc-est">★ Ước tính nội bộ — chưa phải điểm chính thức</div><div class="mc-bar"><div class="mc-fill total" id="mb-total"></div></div></div>
+    <div class="metric-card e"><div class="mc-tag e">E — Môi trường</div><div class="mc-num e" id="d-e">0</div><div class="mc-sub">/ 100 · Nguồn: VertZéro</div><div class="mc-est">★ Ước tính nội bộ</div><div class="mc-bar"><div class="mc-fill e" id="mb-e"></div></div></div>
+    <div class="metric-card s"><div class="mc-tag s">S — Xã hội</div><div class="mc-num s" id="d-s">0</div><div class="mc-sub">/ 100 · Nguồn: Base HRM</div><div class="mc-est">★ Ước tính nội bộ</div><div class="mc-bar"><div class="mc-fill s" id="mb-s"></div></div></div>
+    <div class="metric-card g"><div class="mc-tag g">G — Quản trị</div><div class="mc-num g" id="d-g">0</div><div class="mc-sub">/ 100 · Nguồn: Base Workflow</div><div class="mc-est">★ Ước tính nội bộ</div><div class="mc-bar"><div class="mc-fill g" id="mb-g"></div></div></div>
+  </div>
+  <div class="pillars">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px"><div style="width:32px;height:32px;border-radius:8px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:14px">🌿</div><div><div class="card-title" style="color:var(--green)">E — Môi trường</div><div class="card-sub">VertZéro · GRI 301/305</div></div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Phát thải Scope 1</div><div class="m-raw">Nhiên liệu trực tiếp · VertZéro</div></div><div class="m-right"><div class="m-val">42.3 tCO₂</div><div class="badge badge-vz">VertZéro</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Phát thải Scope 2</div><div class="m-raw">Điện năng · VertZéro</div></div><div class="m-right"><div class="m-val">118.7 tCO₂</div><div class="badge badge-vz">VertZéro</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Scope 3 — Văn phòng (ước tính)</div><div class="m-raw">Giấy + di chuyển · Base→VertZéro</div></div><div class="m-right"><div class="m-val">312 kgCO₂</div><div class="badge badge-vz">VZ + Base</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Tỷ lệ quy trình số hóa</div><div class="m-raw">Request online / tổng · GRI 301</div></div><div class="m-right"><div class="m-val ok">94%</div><div class="badge badge-base">Base Request</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Hợp đồng ký số tháng này</div><div class="m-raw">Không in giấy · GRI 301</div></div><div class="m-right"><div class="m-val ok">186/186</div><div class="badge badge-base">Base Sign</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px"><div style="width:32px;height:32px;border-radius:8px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:14px">👥</div><div><div class="card-title" style="color:var(--blue)">S — Xã hội</div><div class="card-sub">Base HRM · Timesheet · GRI 401/403/405</div></div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Tỷ lệ nữ toàn công ty</div><div class="m-raw">Tổng nhân sự · GRI 405</div></div><div class="m-right"><div class="m-val">44%</div><div class="badge badge-base">Base HRM</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nữ cấp quản lý</div><div class="m-raw">Mục tiêu 40% · GRI 405</div></div><div class="m-right"><div class="m-val warn">38%</div><div class="badge badge-warn">Chưa đạt</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Phòng ban OT cảnh báo</div><div class="m-raw">Trên 30h/tháng · GRI 403 (Q1: 4 phòng)</div></div><div class="m-right"><div class="m-val alert">2 phòng</div><div class="badge badge-alert">↓ Cải thiện</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Hài lòng nhân viên</div><div class="m-raw">Khảo sát tháng này · Base Office</div></div><div class="m-right"><div class="m-val">7.8/10</div><div class="badge badge-base">Base Office</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Tỷ lệ nghỉ việc Q2</div><div class="m-raw">Turnover · GRI 401</div></div><div class="m-right"><div class="m-val">8.2%</div><div class="badge badge-base">Base HRM</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px"><div style="width:32px;height:32px;border-radius:8px;background:var(--purple-bg);display:flex;align-items:center;justify-content:center;font-size:14px">🛡</div><div><div class="card-title" style="color:var(--purple)">G — Quản trị</div><div class="card-sub">Base Workflow · Sign · GRI 205</div></div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Tuân thủ quy trình phê duyệt</div><div class="m-raw">Đúng luồng / tổng · GRI 205</div></div><div class="m-right"><div class="m-val ok">99.1%</div><div class="badge badge-ok">Đạt chuẩn</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Audit trail toàn vẹn</div><div class="m-raw">Timestamp không thể sửa · Base Sign</div></div><div class="m-right"><div class="m-val ok">100%</div><div class="badge badge-ok">Toàn vẹn</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Thời gian duyệt trung bình</div><div class="m-raw">Từ tạo đến phê duyệt · Base</div></div><div class="m-right"><div class="m-val">4.2 giờ</div><div class="badge badge-base">Base Request</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Ký cam kết chính sách</div><div class="m-raw">Chống gian lận · GRI 205-2</div></div><div class="m-right"><div class="m-val warn">97%</div><div class="badge badge-warn">3 chờ ký</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Chi qua 3 cấp phê duyệt</div><div class="m-raw">Khoản trên 500 triệu · GRI 205</div></div><div class="m-right"><div class="m-val ok">100%</div><div class="badge badge-ok">GRI 205</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2l">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div><div class="card-title">Xu hướng điểm ESG theo quý</div><div class="card-sub">E (VertZéro) · S (Base HRM) · G (Base Workflow)</div></div>
+        <div class="legend"><div class="legend-item"><span class="legend-sq" style="background:var(--green)"></span>E</div><div class="legend-item"><span class="legend-sq" style="background:var(--blue)"></span>S</div><div class="legend-item"><span class="legend-sq" style="background:var(--purple)"></span>G</div></div>
+      </div>
+      <div style="position:relative;width:100%;height:195px"><canvas id="trendChart" role="img" aria-label="Xu hướng ESG theo quý">ESG trend.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Trạng thái kiểm toán GRI</div>
+      <div class="audit-row"><span class="a-code">GRI 205</span><span class="a-name">Chống tham nhũng</span><span class="a-pct">99%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:99%;background:var(--green)"></div></div><span class="a-status st-ok">Sẵn sàng</span></div>
+      <div class="audit-row"><span class="a-code">GRI 301</span><span class="a-name">Vật liệu / Giấy</span><span class="a-pct">94%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:94%;background:var(--green)"></div></div><span class="a-status st-ok">Sẵn sàng</span></div>
+      <div class="audit-row"><span class="a-code">GRI 305</span><span class="a-name">Phát thải KNK</span><span class="a-pct">78%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:78%;background:var(--amber)"></div></div><span class="a-status st-warn">Bổ sung</span></div>
+      <div class="audit-row"><span class="a-code">GRI 401</span><span class="a-name">Lao động</span><span class="a-pct">85%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:85%;background:var(--green)"></div></div><span class="a-status st-ok">Sẵn sàng</span></div>
+      <div class="audit-row"><span class="a-code">GRI 403</span><span class="a-name">Sức khỏe nghề nghiệp</span><span class="a-pct">62%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:62%;background:var(--amber)"></div></div><span class="a-status st-warn">Bổ sung</span></div>
+      <div class="audit-row"><span class="a-code">GRI 405</span><span class="a-name">Đa dạng & bình đẳng</span><span class="a-pct">74%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:74%;background:var(--amber)"></div></div><span class="a-status st-warn">Bổ sung</span></div>
+      <div class="audit-row"><span class="a-code">GRI 418</span><span class="a-name">Bảo mật dữ liệu</span><span class="a-pct">40%</span><div class="a-bar-wrap"><div class="a-bar-fill" style="width:40%;background:var(--red)"></div></div><span class="a-status st-fail">Thiếu</span></div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-title mb14">Cảnh báo cần xử lý</div>
+      <div class="alert-list">
+        <div class="alert-item"><div class="alert-bar red"></div><div><div class="alert-txt">Phòng Kỹ thuật OT 38h/tháng — vượt ngưỡng GRI 403</div><div class="alert-meta">Base Timesheet · Hôm nay · <span style="color:var(--blue)">S</span></div></div></div>
+        <div class="alert-item"><div class="alert-bar amber"></div><div><div class="alert-txt">Scope 2 tháng 6 tăng 12% so tháng 5 — kiểm tra điện năng</div><div class="alert-meta">VertZéro · 2 ngày trước · <span style="color:var(--green)">E</span></div></div></div>
+        <div class="alert-item"><div class="alert-bar amber"></div><div><div class="alert-txt">3 nhân sự chưa ký cam kết chính sách chống gian lận Q2</div><div class="alert-meta">Base Office · GRI 205-2 · <span style="color:var(--purple)">G</span></div></div></div>
+        <div class="alert-item"><div class="alert-bar green"></div><div><div class="alert-txt">100% hợp đồng tháng 6 đã ký số — đạt chuẩn Paperless</div><div class="alert-meta">Base Sign · GRI 301 · <span style="color:var(--green)">E</span></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Phát thải Scope 1-2-3</div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 1 — Nhiên liệu (VertZéro)</span><span class="scope-val">42.3 tCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="ds1" style="background:var(--green)"></div></div><div class="scope-note">26% tổng · Xe công ty, máy phát điện</div></div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 2 — Điện (VertZéro)</span><span class="scope-val">118.7 tCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="ds2" style="background:var(--blue)"></div></div><div class="scope-note">74% tổng · Hệ số điện EVN 2024</div></div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 3 văn phòng (Base→VertZéro)</span><span class="scope-val">312 kgCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="ds3" style="background:var(--purple)"></div></div><div class="scope-note">&lt;1% · Ước tính từ Base Request + Sign · EPA hệ số</div></div>
+      <div class="divider"></div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name" style="font-weight:600;color:var(--text)">Tiến độ mục tiêu giảm 15% năm 2025</span><span class="scope-val" style="color:var(--green)">62%</span></div><div class="scope-bar-wrap" style="height:8px"><div class="scope-fill" id="dst" style="background:var(--green)"></div></div><div class="scope-note">Thiết lập và theo dõi trên VertZéro · SBTi aligned</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Hành động ưu tiên</div>
+      <div class="action-item"><div class="action-num">1</div><div><div class="action-body">Giảm OT Phòng Kỹ thuật xuống dưới 30h/tháng</div><div class="action-tag tag-s">● S · GRI 403 · Cao</div></div></div>
+      <div class="action-item"><div class="action-num">2</div><div><div class="action-body">Kiểm tra nguyên nhân điện Scope 2 tăng tháng 6</div><div class="action-tag tag-e">● E · GRI 305 · Cao</div></div></div>
+      <div class="action-item"><div class="action-num">3</div><div><div class="action-body">Nhắc 3 nhân sự ký cam kết chính sách trước 15/7</div><div class="action-tag tag-g">● G · GRI 205-2 · TB</div></div></div>
+      <div class="action-item"><div class="action-num">4</div><div><div class="action-body">Bổ sung dữ liệu GRI 305 còn thiếu (Scope 3 đầy đủ)</div><div class="action-tag tag-e">● E · GRI 305 · TB</div></div></div>
+      <div class="action-item"><div class="action-num">5</div><div><div class="action-body">Lên lộ trình tăng tỷ lệ nữ quản lý lên 40%</div><div class="action-tag tag-s">● S · GRI 405 · Dài hạn</div></div></div>
+    </div>
+  </div>
+</div>
+<!-- TAB 2: E -->
+<div class="tab-content" id="tab-e">
+  <div class="page-hd">
+    <div><div class="page-title" style="color:var(--green)">E — Môi trường</div><div class="page-sub">Phát thải carbon · Nguồn chính: VertZéro · Chuẩn ISO 14064 / GHG Protocol · GRI 301/305</div></div>
+    <div class="hd-actions"><span class="pill e">VertZéro</span><span class="pill e">Base Request</span><span class="pill e">Base Sign</span></div>
+  </div>
+  <div class="info-box green"><div class="info-title">Về dữ liệu trụ cột E</div><div class="info-txt">Scope 1 và Scope 2 lấy từ VertZéro qua API — đo lường thực tế từ hóa đơn điện và nhiên liệu. Scope 3 văn phòng (312 kgCO₂) là ước tính tính từ hành vi vận hành trên Base, quy đổi theo hệ số EPA. Con số này cần được VertZéro xác nhận trước khi đưa vào báo cáo chính thức.</div></div>
+  <div class="g3 mb14">
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--green)">161.3</div><div class="stat-box-lbl">Tổng phát thải tCO₂e (Q2)</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--amber)">+3.2%</div><div class="stat-box-lbl">So với Q1/2025</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--green)">−9.1%</div><div class="stat-box-lbl">So với Q2/2024</div></div>
+  </div>
+  <div class="g2l">
+    <div class="card">
+      <div class="card-title mb14">Phát thải theo Scope — Xu hướng 6 tháng</div>
+      <div style="position:relative;width:100%;height:220px"><canvas id="scopeChart" role="img" aria-label="Phát thải theo scope từng tháng">Scope chart.</canvas></div>
+      <div class="legend" style="margin-top:12px"><div class="legend-item"><span class="legend-sq" style="background:var(--green)"></span>Scope 1</div><div class="legend-item"><span class="legend-sq" style="background:var(--blue)"></span>Scope 2</div><div class="legend-item"><span class="legend-sq" style="background:var(--purple)"></span>Scope 3 (×100 kg)</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Phân tích Scope 1-2-3</div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 1 — Nhiên liệu trực tiếp</span><span class="scope-val">42.3 tCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="e-s1" style="background:var(--green)"></div></div><div class="scope-note">26% tổng phát thải · VertZéro · Xe công ty, máy phát</div></div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 2 — Điện văn phòng</span><span class="scope-val">118.7 tCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="e-s2" style="background:var(--blue)"></div></div><div class="scope-note">74% tổng phát thải · VertZéro · Hệ số điện EVN 2024</div></div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name">Scope 3 — Văn phòng (ước tính)</span><span class="scope-val">312 kgCO₂</span></div><div class="scope-bar-wrap"><div class="scope-fill" id="e-s3" style="background:var(--purple)"></div></div><div class="scope-note">&lt;1% · Base Request+Sign → VertZéro · Cần xác nhận công thức</div></div>
+      <div class="divider"></div>
+      <div class="section-label">Mục tiêu VertZéro</div>
+      <div class="scope-row"><div class="scope-top"><span class="scope-name" style="font-weight:600">Giảm 15% năm 2025 so 2024</span><span class="scope-val" style="color:var(--green)">62% đạt</span></div><div class="scope-bar-wrap" style="height:8px"><div class="scope-fill" id="e-target" style="background:var(--green)"></div></div><div class="scope-note">Thiết lập và theo dõi trên VertZéro · SBTi aligned</div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Scope 3 — Chi tiết tính từ Base</div>
+      <div class="info-box amber"><div class="info-txt">Các con số dưới đây là ước tính tránh phát thải (avoided emissions), dùng hệ số EPA. Cần VertZéro xác nhận trước khi báo cáo chính thức.</div></div>
+      <table class="data-table">
+        <thead><tr><th>Hoạt động</th><th>Nguồn</th><th>Đơn vị thô</th><th>CO₂ quy đổi</th></tr></thead>
+        <tbody>
+          <tr><td>Giấy tờ không dùng</td><td><span class="badge badge-base">Base Request</span></td><td class="mono-val">14.200 tờ</td><td class="mono-val" style="color:var(--green)">66.7 kgCO₂</td></tr>
+          <tr><td>Hợp đồng ký số</td><td><span class="badge badge-base">Base Sign</span></td><td class="mono-val">186 HĐ</td><td class="mono-val" style="color:var(--green)">142.3 kgCO₂</td></tr>
+          <tr><td>Di chuyển ký tắt</td><td><span class="badge badge-base">Base Sign</span></td><td class="mono-val">~620 km</td><td class="mono-val" style="color:var(--green)">103 kgCO₂</td></tr>
+          <tr><td><strong>Tổng tránh được</strong></td><td></td><td></td><td class="mono-val" style="color:var(--green);font-size:13px">312 kgCO₂</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Hiệu suất môi trường văn phòng</div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Tỷ lệ số hóa (Paperless Rate)</div><div class="m-raw">Request online / tổng · GRI 301</div></div><div class="m-right"><div class="m-val ok">94%</div><div class="badge badge-base">Base Request</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Giấy tiết kiệm tháng này</div><div class="m-raw">Request + Workflow + Sign</div></div><div class="m-right"><div class="m-val ok">14.200 tờ</div><div class="badge badge-base">Base</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Lũy kế giấy tiết kiệm 2025</div><div class="m-raw">Q1 + Q2</div></div><div class="m-right"><div class="m-val ok">72.400 tờ</div><div class="badge badge-base">Base</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Hợp đồng ký số hoàn toàn</div><div class="m-raw">Không in giấy · GRI 301</div></div><div class="m-right"><div class="m-val ok">100%</div><div class="badge badge-base">Base Sign</div></div></div>
+        <div class="metric-row"><div><div class="m-name">CO₂ tránh được lũy kế 2025</div><div class="m-raw">Scope 3 văn phòng ước tính</div></div><div class="m-right"><div class="m-val ok">1.840 kgCO₂</div><div class="badge badge-vz">Ước tính</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- TAB 3: S -->
+<div class="tab-content" id="tab-s">
+  <div class="page-hd">
+    <div><div class="page-title" style="color:var(--blue)">S — Xã hội</div><div class="page-sub">Nhân sự, lao động, bình đẳng & sức khỏe · Base HRM · Timesheet · Office · GRI 401/403/405</div></div>
+    <div class="hd-actions"><span class="pill s">Base HRM</span><span class="pill s">Base Timesheet</span><span class="pill s">Base Office</span></div>
+  </div>
+  <div class="g3 mb14">
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--blue)">248</div><div class="stat-box-lbl">Tổng nhân sự</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--blue)">44%</div><div class="stat-box-lbl">Tỷ lệ nữ toàn công ty</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--amber)">8.2%</div><div class="stat-box-lbl">Tỷ lệ nghỉ việc (turnover)</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Cơ cấu giới tính theo cấp bậc — GRI 405-1</div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="genderChart" role="img" aria-label="Cơ cấu giới tính theo cấp bậc">Gender chart.</canvas></div>
+      <div class="legend" style="margin-top:10px"><div class="legend-item"><span class="legend-sq" style="background:var(--blue)"></span>Nam</div><div class="legend-item"><span class="legend-sq" style="background:#f472b6"></span>Nữ</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Chỉ số nhân sự theo GRI</div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Nhân sự mới tuyển Q2</div><div class="m-raw">GRI 401-1</div></div><div class="m-right"><div class="m-val">22 người</div><div class="badge badge-base">Base HRM</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nhân sự nghỉ việc Q2</div><div class="m-raw">GRI 401-1 · Tỷ lệ giữ chân</div></div><div class="m-right"><div class="m-val warn">20 người</div><div class="badge badge-warn">Theo dõi</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Hợp đồng vô thời hạn</div><div class="m-raw">GRI 401 · Permanent</div></div><div class="m-right"><div class="m-val ok">78%</div><div class="badge badge-base">Base HRM</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nữ ở ban lãnh đạo cấp cao</div><div class="m-raw">GRI 405-1 · C-level + Director</div></div><div class="m-right"><div class="m-val warn">28%</div><div class="badge badge-warn">Cần cải thiện</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Chênh lệch lương Nam/Nữ</div><div class="m-raw">GRI 405-2 · Cùng vị trí</div></div><div class="m-right"><div class="m-val ok">+2.1%</div><div class="badge badge-ok">Gần cân bằng</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nhân sự được đào tạo Q2</div><div class="m-raw">GRI 404-1</div></div><div class="m-right"><div class="m-val">81%</div><div class="badge badge-base">Base HRM</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Bản đồ nhiệt OT theo phòng ban — GRI 403</div>
+      <div class="info-box amber"><div class="info-title">Q1: 4 phòng cảnh báo → Q2: 2 phòng — Đang cải thiện</div><div class="info-txt">Phòng Kỹ thuật (38h) và Phòng Dự án (32h) còn vượt ngưỡng 30h. Ngưỡng vi phạm Bộ Luật Lao động: 40h/tháng.</div></div>
+      <div class="heatmap" id="heatmap-container"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;font-size:10px;color:var(--text3);font-family:var(--mono)">
+        <span>Thấp</span>
+        <div style="display:flex;gap:2px"><div style="width:14px;height:10px;border-radius:2px;background:#dcfce7"></div><div style="width:14px;height:10px;border-radius:2px;background:#86efac"></div><div style="width:14px;height:10px;border-radius:2px;background:#fde68a"></div><div style="width:14px;height:10px;border-radius:2px;background:#fca5a5"></div><div style="width:14px;height:10px;border-radius:2px;background:#ef4444"></div></div>
+        <span>Cao (giờ OT)</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Sức khỏe & An toàn lao động — GRI 403</div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Tổng giờ làm việc thực tế Q2</div><div class="m-raw">GRI 403-9 · Base Timesheet</div></div><div class="m-right"><div class="m-val">89.400 h</div><div class="badge badge-base">Base Timesheet</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Tổng giờ OT toàn công ty</div><div class="m-raw">Vượt 8h/ngày hoặc 48h/tuần</div></div><div class="m-right"><div class="m-val warn">4.200 h</div><div class="badge badge-warn">4.7%</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nhân sự OT trên 30h/tháng</div><div class="m-raw">Ngưỡng cảnh báo EcoVadis</div></div><div class="m-right"><div class="m-val alert">18 người</div><div class="badge badge-alert">Cảnh báo</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Tai nạn lao động Q2</div><div class="m-raw">GRI 403-9</div></div><div class="m-right"><div class="m-val ok">0</div><div class="badge badge-ok">Tốt</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Chỉ số hài lòng nhân viên</div><div class="m-raw">Khảo sát tháng này · Base Office</div></div><div class="m-right"><div class="m-val">7.8/10</div><div class="badge badge-base">Base Office</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Tỷ lệ phản hồi khảo sát</div><div class="m-raw">Nhân sự tham gia / tổng</div></div><div class="m-right"><div class="m-val ok">86%</div><div class="badge badge-base">Base Office</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- TAB 4: G -->
+<div class="tab-content" id="tab-g">
+  <div class="page-hd">
+    <div><div class="page-title" style="color:var(--purple)">G — Quản trị</div><div class="page-sub">Quy trình phê duyệt, minh bạch & kiểm soát nội bộ · Base Workflow · Request · Sign · GRI 205/418</div></div>
+    <div class="hd-actions"><span class="pill g">Base Workflow</span><span class="pill g">Base Request</span><span class="pill g">Base Sign</span></div>
+  </div>
+  <div class="g3 mb14">
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--purple)">99.1%</div><div class="stat-box-lbl">Tuân thủ quy trình phê duyệt</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--purple)">4.2h</div><div class="stat-box-lbl">Thời gian duyệt trung bình</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--green)">100%</div><div class="stat-box-lbl">Audit trail toàn vẹn</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Hiệu suất phê duyệt theo tháng</div>
+      <div style="position:relative;width:100%;height:210px"><canvas id="approvalChart" role="img" aria-label="Hiệu suất phê duyệt theo tháng">Approval chart.</canvas></div>
+      <div class="legend" style="margin-top:10px"><div class="legend-item"><span class="legend-sq" style="background:var(--purple)"></span>Đúng quy trình</div><div class="legend-item"><span class="legend-sq" style="background:var(--red)"></span>Vi phạm / trễ hạn</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Thời gian phê duyệt theo loại</div>
+      <div style="position:relative;width:100%;height:210px"><canvas id="slaChart" role="img" aria-label="Thời gian phê duyệt theo loại request">SLA chart.</canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Phê duyệt 3 cấp & Audit Trail — GRI 205</div>
+      <div class="info-box" style="background:var(--purple-bg);border-color:rgba(124,92,230,0.2)"><div class="info-title" style="color:var(--purple)">100% khoản chi lớn qua đúng 3 cấp</div><div class="info-txt">Mọi khoản chi trên 500 triệu đều phải qua: Cấp 1 (Kiểm soát nội bộ) → Cấp 2 (CFO) → Cấp 3 (CEO). Audit trail mã hóa không thể sửa xóa.</div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Tổng request phê duyệt Q2</div><div class="m-raw">Mọi loại đề xuất trên Base</div></div><div class="m-right"><div class="m-val">3.812</div><div class="badge badge-base">Base Request</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Đúng luồng 3 cấp (>500tr)</div><div class="m-raw">GRI 205 · Không ngoại lệ</div></div><div class="m-right"><div class="m-val ok">100%</div><div class="badge badge-ok">GRI 205</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Request bị từ chối / trả lại</div><div class="m-raw">Phát hiện bất thường</div></div><div class="m-right"><div class="m-val">3.2%</div><div class="badge badge-gray">Bình thường</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Sự vụ gian lận phát hiện Q2</div><div class="m-raw">Từ Audit Trail của Base</div></div><div class="m-right"><div class="m-val ok">0</div><div class="badge badge-ok">Không có</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Nhân sự ký cam kết chính sách</div><div class="m-raw">Chống tham nhũng · GRI 205-2</div></div><div class="m-right"><div class="m-val warn">97%</div><div class="badge badge-warn">3 chờ ký</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Tính toàn vẹn dữ liệu — GRI 418</div>
+      <div class="info-box amber"><div class="info-title">GRI 418 còn thiếu dữ liệu — cần cấu hình thêm</div><div class="info-txt">Để đạt chuẩn GRI 418, cần bổ sung log vi phạm bảo mật dữ liệu và khiếu nại khách hàng vào hệ thống. Hiện đạt 40%.</div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Dữ liệu có timestamp không thể sửa</div><div class="m-raw">Immutable log · Base Cloud</div></div><div class="m-right"><div class="m-val ok">100%</div><div class="badge badge-ok">Toàn vẹn</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Hợp đồng có chữ ký số pháp lý</div><div class="m-raw">Base Sign · Chuẩn Bộ Tài chính</div></div><div class="m-right"><div class="m-val ok">186/186</div><div class="badge badge-base">Base Sign</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Báo cáo tài chính số hóa hoàn toàn</div><div class="m-raw">Không có chứng từ giấy song song</div></div><div class="m-right"><div class="m-val warn">91%</div><div class="badge badge-warn">Kế toán còn in</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Log sự cố bảo mật dữ liệu</div><div class="m-raw">GRI 418-1 · Cần cấu hình</div></div><div class="m-right"><div class="m-val alert">Chưa có</div><div class="badge badge-alert">Thiếu</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- TAB 5: BENCHMARK -->
+<div class="tab-content" id="tab-benchmark">
+  <div class="page-hd">
+    <div><div class="page-title">Trung bình ngành</div><div class="page-sub">So sánh chỉ số ESG với trung bình ngành dịch vụ/công nghệ tại Việt Nam · Nguồn: EcoVadis Benchmark 2024 · VertZéro Industry Report</div></div>
+    <div class="hd-actions"><span style="font-size:11px;color:var(--text3);font-family:var(--mono);background:var(--amber-bg);padding:5px 12px;border-radius:var(--rs);border:1px solid rgba(217,119,6,0.2)">★ Dữ liệu benchmark mang tính tham chiếu — xác nhận với VertZéro trước khi dùng chính thức</span></div>
+  </div>
+  <div class="g3 mb14">
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--green)">Top 25%</div><div class="stat-box-lbl">Xếp hạng ngành (E)</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--blue)">Top 40%</div><div class="stat-box-lbl">Xếp hạng ngành (S)</div></div>
+    <div class="stat-box"><div class="stat-box-val" style="color:var(--purple)">Top 20%</div><div class="stat-box-lbl">Xếp hạng ngành (G)</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">So sánh điểm ESG với trung bình ngành</div>
+      <div style="position:relative;width:100%;height:240px"><canvas id="benchmarkRadar" role="img" aria-label="Biểu đồ radar so sánh ESG với trung bình ngành">Benchmark radar.</canvas></div>
+      <div class="legend" style="margin-top:10px"><div class="legend-item"><span class="legend-sq" style="background:var(--green)"></span>Công ty bạn</div><div class="legend-item"><span class="legend-sq" style="background:var(--text3)"></span>Trung bình ngành</div><div class="legend-item"><span class="legend-sq" style="background:var(--amber)"></span>Top 25% ngành</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Điểm EcoVadis dự kiến</div>
+      <div class="info-box green"><div class="info-title">Ước tính đạt Silver (58/100) — Cần 65 để đạt Gold</div><div class="info-txt">Dựa trên dữ liệu hiện tại. Cải thiện GRI 403 (OT) và GRI 405 (nữ quản lý) có thể đẩy điểm lên 63-65 trong vòng 2 quý.</div></div>
+      <div class="metric-list">
+        <div class="metric-row"><div><div class="m-name">Môi trường (E)</div><div class="m-raw">EcoVadis category weight: 30%</div></div><div class="m-right"><div class="m-val ok">68/100</div><div class="badge badge-ok">Trên TB ngành</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Lao động & Nhân quyền (S)</div><div class="m-raw">EcoVadis category weight: 40%</div></div><div class="m-right"><div class="m-val warn">52/100</div><div class="badge badge-warn">Dưới TB ngành</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Đạo đức kinh doanh (G)</div><div class="m-raw">EcoVadis category weight: 15%</div></div><div class="m-right"><div class="m-val ok">71/100</div><div class="badge badge-ok">Trên TB ngành</div></div></div>
+        <div class="metric-row"><div><div class="m-name">Mua sắm bền vững</div><div class="m-raw">EcoVadis category weight: 15%</div></div><div class="m-right"><div class="m-val warn">44/100</div><div class="badge badge-warn">Cần dữ liệu thêm</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mb20">
+    <div class="card-title mb14">So sánh chỉ số chi tiết với trung bình ngành dịch vụ VN</div>
+    <div class="info-box blue"><div class="info-txt">Dữ liệu trung bình ngành dịch vụ/công nghệ Việt Nam từ EcoVadis Benchmark Report 2024 và VertZéro Industry Insights. Doanh nghiệp trong cùng phân khúc 100–500 nhân sự.</div></div>
+    <div class="bm-row">
+      <span class="bm-label">Paperless Rate (E)</span>
+      <div class="bm-bars">
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--green)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm1a" style="background:var(--green)"></div></div><span class="bm-val">Bạn: 94%</span></div>
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--text3)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm1b" style="background:var(--text3)"></div></div><span class="bm-val">TB ngành: 61%</span></div>
+      </div>
+    </div>
+    <div class="bm-row">
+      <span class="bm-label">Tỷ lệ nữ quản lý (S)</span>
+      <div class="bm-bars">
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--amber)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm2a" style="background:var(--amber)"></div></div><span class="bm-val">Bạn: 38%</span></div>
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--text3)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm2b" style="background:var(--text3)"></div></div><span class="bm-val">TB ngành: 35%</span></div>
+      </div>
+    </div>
+    <div class="bm-row">
+      <span class="bm-label">Tuân thủ quy trình (G)</span>
+      <div class="bm-bars">
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--green)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm3a" style="background:var(--green)"></div></div><span class="bm-val">Bạn: 99.1%</span></div>
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--text3)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm3b" style="background:var(--text3)"></div></div><span class="bm-val">TB ngành: 78%</span></div>
+      </div>
+    </div>
+    <div class="bm-row">
+      <span class="bm-label">Phát thải Scope 2 / nhân sự</span>
+      <div class="bm-bars">
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--green)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm4a" style="background:var(--green)"></div></div><span class="bm-val">Bạn: 0.48 tCO₂</span></div>
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--text3)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm4b" style="background:var(--text3)"></div></div><span class="bm-val">TB ngành: 0.59 tCO₂</span></div>
+      </div>
+    </div>
+    <div class="bm-row">
+      <span class="bm-label">Tỷ lệ OT vượt ngưỡng</span>
+      <div class="bm-bars">
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--red)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm5a" style="background:var(--red)"></div></div><span class="bm-val">Bạn: 7.3%</span></div>
+        <div class="bm-bar-row"><div class="bm-dot" style="background:var(--text3)"></div><div class="bm-bar-wrap"><div class="bm-bar-fill" id="bm5b" style="background:var(--text3)"></div></div><span class="bm-val">TB ngành: 9.1%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- TAB 6: XUẤT GRI -->
+<div class="tab-content" id="tab-export">
+  <div class="page-hd">
+    <div><div class="page-title">Xuất Báo Cáo GRI</div><div class="page-sub">Kiểm tra mức độ sẵn sàng dữ liệu trước khi xuất · Không thay thế kiểm toán độc lập</div></div>
+    <div class="hd-actions"><button class="btn blue-btn" onclick="alert('Đang chuẩn bị file xuất GRI...')">↓ Xuất PDF báo cáo</button></div>
+  </div>
+  <div class="info-box amber"><div class="info-title">Lưu ý quan trọng</div><div class="info-txt">Dashboard này phục vụ quản trị nội bộ. Để dùng trong báo cáo ESG chính thức nộp cho đối tác hoặc ngân hàng, dữ liệu cần được kiểm toán độc lập bởi bên thứ ba (Big4, FiinRatings, EcoVadis).</div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Checklist sẵn sàng theo chuẩn GRI</div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 2 — Thông tin chung về tổ chức</span><span class="check-meta" style="color:var(--green)">Đủ dữ liệu</span></div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 205-1/2 — Chống tham nhũng</span><span class="check-meta" style="color:var(--green)">Base Workflow · 99%</span></div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 301-1 — Vật liệu tiêu thụ (Giấy)</span><span class="check-meta" style="color:var(--green)">Base Request · 94%</span></div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 305-1 — Phát thải Scope 1</span><span class="check-meta" style="color:var(--green)">VertZéro · Đủ dữ liệu</span></div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 305-2 — Phát thải Scope 2</span><span class="check-meta" style="color:var(--green)">VertZéro · Đủ dữ liệu</span></div>
+      <div class="check-row"><div class="check-icon pending">!</div><span class="check-name">GRI 305-3 — Phát thải Scope 3 (đầy đủ)</span><span class="check-meta" style="color:var(--amber)">Mới có Scope 3 văn phòng · 78%</span></div>
+      <div class="check-row"><div class="check-icon done">✓</div><span class="check-name">GRI 401-1 — Tuyển dụng & Nghỉ việc</span><span class="check-meta" style="color:var(--green)">Base HRM · 85%</span></div>
+      <div class="check-row"><div class="check-icon pending">!</div><span class="check-name">GRI 403-9 — An toàn & Sức khỏe nghề nghiệp</span><span class="check-meta" style="color:var(--amber)">OT đang cảnh báo · 62%</span></div>
+      <div class="check-row"><div class="check-icon pending">!</div><span class="check-name">GRI 405-1 — Đa dạng & Bình đẳng giới</span><span class="check-meta" style="color:var(--amber)">Nữ quản lý chưa đạt KPI · 74%</span></div>
+      <div class="check-row"><div class="check-icon missing">✕</div><span class="check-name">GRI 418-1 — Bảo mật dữ liệu cá nhân</span><span class="check-meta" style="color:var(--red)">Chưa có log vi phạm · 40%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Nguồn dữ liệu tổng hợp</div>
+      <table class="data-table">
+        <thead><tr><th>Trụ cột</th><th>Nguồn</th><th>Chuẩn</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill e">E</span></td><td>VertZéro API</td><td class="mono-val">ISO 14064</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill e">E</span></td><td>Base Request</td><td class="mono-val">GRI 301</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill e">E</span></td><td>Base Sign</td><td class="mono-val">GRI 301</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill s">S</span></td><td>Base HRM</td><td class="mono-val">GRI 401/405</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill s">S</span></td><td>Base Timesheet</td><td class="mono-val">GRI 403</td><td><span class="badge badge-warn">Bổ sung</span></td></tr>
+          <tr><td><span class="pill s">S</span></td><td>Base Office</td><td class="mono-val">GRI 401</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill g">G</span></td><td>Base Workflow</td><td class="mono-val">GRI 205</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td><span class="pill g">G</span></td><td>Base Sign</td><td class="mono-val">GRI 205/418</td><td><span class="badge badge-warn">Một phần</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- TAB 7: LỊCH SỬ AUDIT -->
+<div class="tab-content" id="tab-history">
+  <div class="page-hd">
+    <div><div class="page-title">Lịch sử Audit</div><div class="page-sub">Toàn bộ sự kiện kiểm toán và thay đổi dữ liệu quan trọng</div></div>
+  </div>
+  <div class="demo-banner">⚠ Dữ liệu minh họa — sẽ được thay bằng dữ liệu thực của doanh nghiệp sau khi triển khai Base</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title mb14">Lịch sử kiểm toán gần đây</div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div><div class="tl-title">VertZéro đồng bộ dữ liệu Scope 1-2 Q2/2025</div><div class="tl-desc">118.7 tCO₂ Scope 2 xác nhận từ hóa đơn điện EVN tháng 4-6. Scope 1 từ hóa đơn xăng dầu công ty.</div><div class="tl-meta">VertZéro API · 02/07/2025 · Tự động</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><div><div class="tl-title">Base HRM đồng bộ dữ liệu nhân sự Q2</div><div class="tl-desc">248 nhân sự, 22 tuyển mới, 20 nghỉ việc. Tỷ lệ giới tính cập nhật tự động.</div><div class="tl-meta">Base HRM · 01/07/2025 · Tự động</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--amber)"></div><div><div class="tl-title">Cảnh báo OT — Phòng Kỹ thuật vượt 30h</div><div class="tl-desc">18 nhân sự đạt OT 38h/tháng. Cảnh báo tự động gửi tới CHRO.</div><div class="tl-meta">Base Timesheet · 28/06/2025 · Tự động</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><div><div class="tl-title">Audit nội bộ GRI 205 — Quy trình phê duyệt</div><div class="tl-desc">Kiểm tra 3.812 request Q2. Kết quả: 99.1% đúng luồng. 8 request trễ SLA trên 24h.</div><div class="tl-meta">Base Workflow · 25/06/2025 · Thủ công</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div><div class="tl-title">EcoVadis pre-assessment hoàn thành</div><div class="tl-desc">Điểm dự kiến 58/100 (Silver). Cần cải thiện GRI 403 và GRI 405 để đạt Gold (65+).</div><div class="tl-meta">EcoVadis · 15/06/2025 · Tư vấn ngoài</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb14">Lịch kiểm toán sắp tới</div>
+      <table class="data-table">
+        <thead><tr><th>Ngày</th><th>Kiểm toán</th><th>Chuẩn</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td class="mono-val">15/07/25</td><td>Audit nội bộ GRI 205</td><td>GRI 205</td><td><span class="badge badge-ok">Sẵn sàng</span></td></tr>
+          <tr><td class="mono-val">01/08/25</td><td>EcoVadis chính thức</td><td>EcoVadis</td><td><span class="badge badge-warn">Đang chuẩn bị</span></td></tr>
+          <tr><td class="mono-val">15/09/25</td><td>Báo cáo ESG niêm yết</td><td>GRI / SSC</td><td><span class="badge badge-warn">Cần bổ sung</span></td></tr>
+          <tr><td class="mono-val">Q4/2025</td><td>Kiểm toán Big4 (PwC)</td><td>GRI toàn bộ</td><td><span class="badge badge-alert">Lên kế hoạch</span></td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div class="card-title mb14">Điểm EcoVadis dự kiến</div>
+      <div class="g2" style="margin-bottom:0">
+        <div class="stat-box"><div class="stat-box-val" style="color:var(--amber)">58</div><div class="stat-box-lbl">Điểm dự kiến (Silver)</div></div>
+        <div class="stat-box"><div class="stat-box-val" style="color:var(--green)">65</div><div class="stat-box-lbl">Mục tiêu (Gold)</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- TAB 8: CẤU HÌNH -->
+<div class="tab-content" id="tab-config">
+  <div class="page-hd">
+    <div><div class="page-title">Cấu hình Chỉ số</div><div class="page-sub">Thiết lập công thức quy đổi và nguồn dữ liệu cho từng chỉ số ESG</div></div>
+    <div class="hd-actions"><button class="btn primary" onclick="alert('Đã lưu cấu hình!')">Lưu cấu hình</button></div>
+  </div>
+  <div class="info-box green"><div class="info-title">Nguyên tắc cấu hình</div><div class="info-txt">Mỗi chỉ số ESG cần xác định rõ: (1) Dữ liệu thô lấy từ đâu, (2) Công thức quy đổi theo chuẩn nào, (3) Người xác nhận và ngày xác nhận. Chỉ số chưa xác nhận sẽ được đánh dấu "Ước tính" trên dashboard.</div></div>
+  <div class="card mb20">
+    <div class="card-title mb14" style="color:var(--green)">E — Công thức quy đổi Carbon (Scope 3 văn phòng)</div>
+    <div class="formula-card">
+      <div class="formula-name">CO₂ từ giấy tiết kiệm được</div>
+      <div class="formula-eq">CO₂ (kg) = Số_tờ_A4_tiết_kiệm × 0.0047 kg/tờ</div>
+      <div class="formula-src">Nguồn hệ số: EPA (2024) · Xác nhận bởi: VertZéro · Trạng thái: Ước tính — cần xác nhận</div>
+    </div>
+    <div class="formula-card">
+      <div class="formula-name">CO₂ từ di chuyển ký hợp đồng tránh được</div>
+      <div class="formula-eq">CO₂ (kg) = Số_hợp_đồng × 3.3 km_TB × 0.089 kgCO₂/km</div>
+      <div class="formula-src">Nguồn hệ số: GHG Protocol Scope 3 Cat.6 · Trạng thái: Ước tính — cần xác nhận</div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Tùy chỉnh hệ số</div>
+    <div class="config-row"><div class="config-label">Hệ số CO₂ / tờ A4 (kg)</div><input class="config-input" type="number" value="0.0047" step="0.0001"><span class="config-src">Mặc định: EPA 2024</span></div>
+    <div class="config-row"><div class="config-label">Km di chuyển TB / hợp đồng</div><input class="config-input" type="number" value="3.3" step="0.1"><span class="config-src">Tùy chỉnh theo thực tế</span></div>
+    <div class="config-row"><div class="config-label">Hệ số phát thải xe máy (kgCO₂/km)</div><input class="config-input" type="number" value="0.089" step="0.001"><span class="config-src">GHG Protocol Scope 3</span></div>
+    <div class="config-row"><div class="config-label">Người xác nhận công thức E</div><input class="config-input" type="text" placeholder="VD: Nguyễn Văn A — CFO"><span class="config-src">Bắt buộc trước khi báo cáo chính thức</span></div>
+    <div class="config-row"><div class="config-label">Ngày xác nhận</div><input class="config-input" type="date"><span class="config-src">Lưu vào audit log</span></div>
+  </div>
+  <div class="card mb20">
+    <div class="card-title mb14" style="color:var(--blue)">S — Ngưỡng cảnh báo OT & Sức khỏe lao động</div>
+    <div class="config-row"><div class="config-label">Ngưỡng cảnh báo OT (giờ/tháng)</div><input class="config-input" type="number" value="30"><span class="config-src">EcoVadis standard · Luật VN: 40h</span></div>
+    <div class="config-row"><div class="config-label">Mục tiêu tỷ lệ nữ quản lý (%)</div><input class="config-input" type="number" value="40"><span class="config-src">Mục tiêu nội bộ 2025 · GRI 405</span></div>
+    <div class="config-row"><div class="config-label">Tần suất khảo sát nhân viên</div><select class="config-input"><option>Hàng tháng</option><option>Hàng quý</option><option>6 tháng / lần</option></select><span class="config-src">Base Office · GRI 401</span></div>
+    <div class="config-row"><div class="config-label">Người xác nhận công thức S</div><input class="config-input" type="text" placeholder="VD: Trần Thị B — CHRO"><span class="config-src">Bắt buộc trước khi báo cáo chính thức</span></div>
+    <div class="config-row"><div class="config-label">Ngày xác nhận</div><input class="config-input" type="date"><span class="config-src">Lưu vào audit log</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title mb14" style="color:var(--purple)">G — Ngưỡng phê duyệt & Trọng số điểm</div>
+    <div class="config-row"><div class="config-label">Ngưỡng phê duyệt 3 cấp (triệu đồng)</div><input class="config-input" type="number" value="500"><span class="config-src">Base Workflow · GRI 205</span></div>
+    <div class="config-row"><div class="config-label">SLA phê duyệt tối đa (giờ)</div><input class="config-input" type="number" value="24"><span class="config-src">Cảnh báo nếu quá giờ này</span></div>
+    <div class="config-row"><div class="config-label">Trọng số E trong điểm tổng (%)</div><input class="config-input" type="number" value="30"><span class="config-src">E:30% · S:35% · G:35% · Tổng = 100%</span></div>
+    <div class="config-row"><div class="config-label">Trọng số S trong điểm tổng (%)</div><input class="config-input" type="number" value="35"><span class="config-src">Có thể điều chỉnh theo ngành</span></div>
+    <div class="config-row"><div class="config-label">Trọng số G trong điểm tổng (%)</div><input class="config-input" type="number" value="35"><span class="config-src">Tổng E+S+G phải = 100%</span></div>
+    <div class="config-row"><div class="config-label">Người xác nhận công thức G</div><input class="config-input" type="text" placeholder="VD: Lê Văn C — COO"><span class="config-src">Bắt buộc trước khi báo cáo chính thức</span></div>
+  </div>
+</div>
+</main>
+</div>
+<script>
+function switchTab(el) {
+  var tab = el.getAttribute('data-tab');
+  var color = el.getAttribute('data-color');
+  document.querySelectorAll('.tab-content').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active','e','s','g','all','neutral'); });
+  var target = document.getElementById(tab);
+  if(target) target.classList.add('active');
+  el.classList.add('active', color);
+  initCharts();
+  initAnimations();
+  buildHeatmap();
+}
+function changePeriod(v){ document.getElementById('period-display').textContent = v; }
+function animateNum(id, target, barId, pct) {
+  var el = document.getElementById(id); if(!el) return;
+  var cur = 0; var step = target/40;
+  var t = setInterval(function(){ cur = Math.min(cur+step, target); el.textContent = Math.round(cur); if(cur>=target) clearInterval(t); }, 25);
+  var b = document.getElementById(barId);
+  if(b) setTimeout(function(){ b.style.width = pct+'%'; }, 150);
+}
+function animateBar(id, pct) { var el = document.getElementById(id); if(el) setTimeout(function(){ el.style.width = pct+'%'; }, 300); }
+
+var chartsCreated = {};
+function initCharts() {
+  var gc = '#e4e6ec', tc = '#9ca3b4';
+  if(!chartsCreated.trend && document.getElementById('trendChart')) {
+    chartsCreated.trend = true;
+    new Chart(document.getElementById('trendChart'), { type:'line', data:{ labels:['Q3/24','Q4/24','Q1/25','Q2/25'], datasets:[
+      { label:'E', data:[68,72,78,82], borderColor:'#0e9e6e', backgroundColor:'rgba(14,158,110,0.07)', tension:0.4, pointRadius:4, pointBackgroundColor:'#0e9e6e', borderWidth:2, fill:true },
+      { label:'S', data:[60,63,67,71], borderColor:'#2472e8', backgroundColor:'rgba(36,114,232,0.07)', tension:0.4, pointRadius:4, pointBackgroundColor:'#2472e8', borderWidth:2, fill:true },
+      { label:'G', data:[75,79,83,86], borderColor:'#7c5ce6', backgroundColor:'rgba(124,92,230,0.07)', tension:0.4, pointRadius:4, pointBackgroundColor:'#7c5ce6', borderWidth:2, fill:true }
+    ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 } } }, y:{ min:50, max:100, grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 }, stepSize:10 } } } } });
+  }
+  if(!chartsCreated.scope && document.getElementById('scopeChart')) {
+    chartsCreated.scope = true;
+    new Chart(document.getElementById('scopeChart'), { type:'bar', data:{ labels:['T1','T2','T3','T4','T5','T6'], datasets:[
+      { label:'Scope 1', data:[14,13,15,14,13,14], backgroundColor:'rgba(14,158,110,0.7)', borderRadius:3 },
+      { label:'Scope 2', data:[38,40,41,39,42,43], backgroundColor:'rgba(36,114,232,0.7)', borderRadius:3 },
+      { label:'Scope 3 (×100kg)', data:[0.1,0.1,0.1,0.1,0.1,0.1], backgroundColor:'rgba(124,92,230,0.7)', borderRadius:3 }
+    ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ stacked:true, grid:{ display:false }, ticks:{ color:tc, font:{ size:11 } } }, y:{ stacked:true, grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 } } } } } });
+  }
+  if(!chartsCreated.gender && document.getElementById('genderChart')) {
+    chartsCreated.gender = true;
+    new Chart(document.getElementById('genderChart'), { type:'bar', data:{ labels:['Toàn cty','Nhân viên','Quản lý TB','Lãnh đạo cao'], datasets:[
+      { label:'Nam', data:[56,54,62,72], backgroundColor:'rgba(36,114,232,0.7)', borderRadius:3 },
+      { label:'Nữ', data:[44,46,38,28], backgroundColor:'rgba(244,114,182,0.7)', borderRadius:3 }
+    ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ stacked:true, grid:{ display:false }, ticks:{ color:tc, font:{ size:11 } } }, y:{ stacked:true, max:100, grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 }, callback:function(v){ return v+'%'; } } } } } });
+  }
+  if(!chartsCreated.approval && document.getElementById('approvalChart')) {
+    chartsCreated.approval = true;
+    new Chart(document.getElementById('approvalChart'), { type:'bar', data:{ labels:['T1','T2','T3','T4','T5','T6'], datasets:[
+      { label:'Đúng quy trình', data:[97,98,99,98.5,99,99.1], backgroundColor:'rgba(124,92,230,0.7)', borderRadius:3 },
+      { label:'Vi phạm', data:[3,2,1,1.5,1,0.9], backgroundColor:'rgba(220,53,69,0.6)', borderRadius:3 }
+    ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ stacked:true, grid:{ display:false }, ticks:{ color:tc, font:{ size:11 } } }, y:{ stacked:true, max:100, grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 }, callback:function(v){ return v+'%'; } } } } } });
+  }
+  if(!chartsCreated.sla && document.getElementById('slaChart')) {
+    chartsCreated.sla = true;
+    new Chart(document.getElementById('slaChart'), { type:'bar', indexAxis:'y', data:{ labels:['Đề xuất mua hàng','Chi phí dự án','Tuyển dụng','Hợp đồng KH','Thanh toán'], datasets:[{ data:[6.2,4.8,3.1,8.4,2.1], backgroundColor:['rgba(124,92,230,0.7)','rgba(124,92,230,0.7)','rgba(14,158,110,0.7)','rgba(220,53,69,0.6)','rgba(14,158,110,0.7)'], borderRadius:3 }]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ color:gc }, ticks:{ color:tc, font:{ size:11 }, callback:function(v){ return v+'h'; } } }, y:{ grid:{ display:false }, ticks:{ color:tc, font:{ size:10 } } } } } });
+  }
+  if(!chartsCreated.radar && document.getElementById('benchmarkRadar')) {
+    chartsCreated.radar = true;
+    new Chart(document.getElementById('benchmarkRadar'), { type:'radar', data:{ labels:['Môi trường','Lao động','Đạo đức','Mua sắm bền vững','Quản trị nội bộ'], datasets:[
+      { label:'Công ty bạn', data:[82,71,86,55,79], borderColor:'#0e9e6e', backgroundColor:'rgba(14,158,110,0.1)', pointBackgroundColor:'#0e9e6e', borderWidth:2 },
+      { label:'Trung bình ngành', data:[62,68,65,58,60], borderColor:'#9ca3b4', backgroundColor:'rgba(156,163,180,0.05)', pointBackgroundColor:'#9ca3b4', borderWidth:1.5, borderDash:[4,3] },
+      { label:'Top 25% ngành', data:[78,82,80,75,77], borderColor:'#d97706', backgroundColor:'rgba(217,119,6,0.05)', pointBackgroundColor:'#d97706', borderWidth:1.5, borderDash:[2,2] }
+    ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ r:{ min:0, max:100, ticks:{ stepSize:20, color:tc, font:{ size:10 } }, grid:{ color:gc }, pointLabels:{ color:tc, font:{ size:10 } } } } } });
+  }
+}
+
+var heatmapBuilt = false;
+function buildHeatmap() {
+  var c = document.getElementById('heatmap-container');
+  if(!c || heatmapBuilt) return;
+  heatmapBuilt = true;
+  var depts = ['Kỹ thuật','Dự án','Kinh doanh','Marketing','Nhân sự','Kế toán','Vận hành'];
+  var months = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+  var data = [[28,30,32,29,35,38,null,null,null,null,null,null],[22,24,26,28,30,32,null,null,null,null,null,null],[15,16,14,18,17,15,null,null,null,null,null,null],[12,14,13,11,12,10,null,null,null,null,null,null],[8,9,8,7,8,9,null,null,null,null,null,null],[10,11,10,12,11,10,null,null,null,null,null,null],[18,20,19,21,20,22,null,null,null,null,null,null]];
+  function getColor(v){ if(!v) return '#f5f6f8'; if(v<15) return '#dcfce7'; if(v<25) return '#86efac'; if(v<30) return '#fde68a'; if(v<35) return '#fca5a5'; return '#ef4444'; }
+  function getTc(v){ return (!v||v<35)?'#1a1d2e':'#fff'; }
+  var empty = document.createElement('div'); c.appendChild(empty);
+  months.forEach(function(m){ var el=document.createElement('div'); el.className='hm-head'; el.textContent=m; c.appendChild(el); });
+  depts.forEach(function(d,i){
+    var lbl=document.createElement('div'); lbl.className='hm-label'; lbl.textContent=d; c.appendChild(lbl);
+    months.forEach(function(_,j){ var cell=document.createElement('div'); cell.className='hm-cell'; var v=data[i][j]; cell.style.background=getColor(v); cell.style.color=getTc(v); cell.textContent=v||''; cell.title=v?(d+': '+v+'h OT'):''; c.appendChild(cell); });
+  });
+}
+
+function initAnimations() {
+  setTimeout(function(){
+    animateNum('d-total',78,'mb-total',78);
+    animateNum('d-e',82,'mb-e',82);
+    animateNum('d-s',71,'mb-s',71);
+    animateNum('d-g',86,'mb-g',86);
+    ['ds1','e-s1'].forEach(function(id){ animateBar(id,26); });
+    ['ds2','e-s2'].forEach(function(id){ animateBar(id,74); });
+    ['ds3','e-s3'].forEach(function(id){ animateBar(id,2); });
+    ['dst','e-target'].forEach(function(id){ animateBar(id,62); });
+    animateBar('bm1a',94); animateBar('bm1b',61);
+    animateBar('bm2a',38); animateBar('bm2b',35);
+    animateBar('bm3a',99); animateBar('bm3b',78);
+    animateBar('bm4a',48); animateBar('bm4b',59);
+    animateBar('bm5a',7); animateBar('bm5b',9);
+  }, 200);
+}
+
+window.addEventListener('load', function(){ initCharts(); initAnimations(); buildHeatmap(); });
+</script>
+</body>
+</html>
